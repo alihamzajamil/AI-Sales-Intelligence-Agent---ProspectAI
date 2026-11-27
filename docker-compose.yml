@@ -1,0 +1,74 @@
+name: prospectai
+
+# Local development stack. Credentials come from .env (see .env.example); the defaults
+# below exist only so `docker compose up` works on a fresh clone.
+
+x-backend-env: &backend-env
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  # Containers always log JSON for log shippers; LOG_JSON in .env only affects host runs.
+  LOG_JSON: "true"
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-prospectai}:${POSTGRES_PASSWORD:-prospectai}@db:5432/${POSTGRES_DB:-prospectai}
+  REDIS_URL: redis://redis:6379/0
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+  # Compose refuses to start if the secret is missing instead of running without auth.
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+  REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
+  # Only read by `python -m app.db.seed`; empty means the seed command refuses to run.
+  SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-prospectai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prospectai}
+      POSTGRES_DB: ${POSTGRES_DB:-prospectai}
+    # 5434 on the host avoids clashing with other local Postgres instances (5432/5433 are common).
+    ports:
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot job: the API only starts after migrations have been applied successfully.
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
