@@ -34,7 +34,10 @@ class RefreshTokenRepository:
     async def get_by_hash_for_update(self, token_hash: str) -> RefreshToken | None:
         # Row lock: two concurrent refreshes with the same token must not both succeed.
         return await self._session.scalar(
-            select(RefreshToken).where(RefreshToken.token_hash == token_hash).with_for_update()
+            select(RefreshToken)
+            .where(RefreshToken.token_hash == token_hash)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
 
     def add(self, token: RefreshToken) -> None:

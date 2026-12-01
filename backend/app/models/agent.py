@@ -35,6 +35,8 @@ class AgentRun(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]
+    # Set by a cancel request; the worker checks it before every step and stops cleanly.
+    cancel_requested_at: Mapped[datetime | None]
 
     __table_args__ = (Index("ix_agent_runs_user_id_created_at", "user_id", "created_at"),)
 

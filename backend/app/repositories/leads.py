@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.models import Company, Lead, LeadStageEvent
-from app.models.enums import LeadSource, LeadStage, Qualification
+from app.models.enums import LeadSource, LeadStage, Qualification, Seniority
 from app.repositories.common import AnySelect
 from app.schemas.common import PageParams, escape_like
 
@@ -20,8 +20,15 @@ class LeadFilters:
     owner_id: uuid.UUID | None = None
     unassigned: bool = False
     company_id: uuid.UUID | None = None
+    company_ids: list[uuid.UUID] = field(default_factory=list)
     industry: str | None = None
     country: str | None = None
+    # Multi-value variants, used by the sales agent's search tool.
+    industries: list[str] = field(default_factory=list)
+    countries: list[str] = field(default_factory=list)
+    seniorities: list[Seniority] = field(default_factory=list)
+    min_employees: int | None = None
+    max_employees: int | None = None
     source: LeadSource | None = None
     qualification: Qualification | None = None
     min_score: int | None = None
@@ -64,7 +71,7 @@ class LeadRepository:
     async def get(self, lead_id: uuid.UUID, *, for_update: bool = False) -> Lead | None:
         query = select(Lead).where(Lead.id == lead_id)
         if for_update:
-            query = query.with_for_update()
+            query = query.with_for_update().execution_options(populate_existing=True)
         return await self._session.scalar(query)
 
     async def get_with_relations(self, lead_id: uuid.UUID) -> Lead | None:
@@ -79,7 +86,13 @@ class LeadRepository:
 
     async def get_many_for_update(self, lead_ids: Iterable[uuid.UUID]) -> list[Lead]:
         # Locked in primary-key order so concurrent bulk operations can't deadlock.
-        query = select(Lead).where(Lead.id.in_(list(lead_ids))).order_by(Lead.id).with_for_update()
+        query = (
+            select(Lead)
+            .where(Lead.id.in_(list(lead_ids)))
+            .order_by(Lead.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         return list(await self._session.scalars(query))
 
     async def existing_emails(self, emails: Iterable[str]) -> set[str]:
@@ -144,6 +157,18 @@ class LeadRepository:
             query = query.where(Company.industry == filters.industry)
         if filters.country:
             query = query.where(Company.country == filters.country)
+        if filters.company_ids:
+            query = query.where(Lead.company_id.in_(filters.company_ids))
+        if filters.industries:
+            query = query.where(Company.industry.in_(filters.industries))
+        if filters.countries:
+            query = query.where(Company.country.in_(filters.countries))
+        if filters.seniorities:
+            query = query.where(Lead.seniority.in_(filters.seniorities))
+        if filters.min_employees is not None:
+            query = query.where(Company.employee_count >= filters.min_employees)
+        if filters.max_employees is not None:
+            query = query.where(Company.employee_count <= filters.max_employees)
         if filters.source is not None:
             query = query.where(Lead.source == filters.source)
         if filters.qualification is not None:

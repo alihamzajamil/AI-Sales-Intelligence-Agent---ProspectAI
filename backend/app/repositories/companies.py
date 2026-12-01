@@ -92,6 +92,42 @@ class CompanyRepository:
         )
         return [i for i in industries if i is not None], [c for c in countries if c is not None]
 
+    async def lead_counts(self, company_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+        if not company_ids:
+            return {}
+        rows = await self._session.execute(
+            select(Lead.company_id, func.count())
+            .where(Lead.company_id.in_(company_ids))
+            .group_by(Lead.company_id)
+        )
+        return {company_id: count for company_id, count in rows.all()}
+
+    async def nearest(self, vector: list[float], limit: int) -> list[tuple[Company, float]]:
+        """Companies closest to `vector` by cosine distance (served by the HNSW index)."""
+        distance = Company.embedding.cosine_distance(vector)
+        rows = await self._session.execute(
+            select(Company, distance)
+            .where(Company.embedding.is_not(None))
+            .order_by(distance)
+            .limit(limit)
+        )
+        return [(company, float(dist)) for company, dist in rows.all()]
+
+    async def embedding_coverage(self) -> tuple[int, int]:
+        """(companies with an embedding, all companies)."""
+        row = (
+            await self._session.execute(
+                select(func.count(Company.embedding), func.count(Company.id))
+            )
+        ).one()
+        return row[0], row[1]
+
+    async def list_for_embedding(self, *, only_missing: bool) -> list[Company]:
+        query = select(Company).order_by(Company.id)
+        if only_missing:
+            query = query.where(Company.embedding.is_(None))
+        return list(await self._session.scalars(query))
+
     def add(self, company: Company) -> None:
         self._session.add(company)
 

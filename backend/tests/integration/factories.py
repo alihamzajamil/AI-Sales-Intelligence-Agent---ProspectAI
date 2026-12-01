@@ -7,7 +7,15 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.passwords import hash_password
-from app.models import Company, FollowUpTask, Lead, User
+from app.models import (
+    AgentRun,
+    Company,
+    FollowUpTask,
+    Lead,
+    SalesPlaybook,
+    ScoringProfile,
+    User,
+)
 from app.models.enums import DataSource, LeadSource, Origin, Seniority, UserRole
 
 
@@ -102,3 +110,35 @@ async def make_task(
     session.add(task)
     await session.flush()
     return task
+
+
+async def make_profile(
+    session: AsyncSession, *, active: bool = True, name: str | None = None, **config: object
+) -> ScoringProfile:
+    from tests.scoring_helpers import config as build_config
+
+    profile = ScoringProfile(
+        name=name or f"Profile {uuid.uuid4().hex[:6]}",
+        product_description="Accounts-payable automation for mid-market companies.",
+        config=build_config(**config).model_dump(mode="json"),
+        is_active=active,
+    )
+    session.add(profile)
+    await session.flush()
+    return profile
+
+
+async def make_playbook(session: AsyncSession) -> SalesPlaybook:
+    from app.db.seed.catalog import DEFAULT_PLAYBOOK
+
+    playbook = SalesPlaybook(**DEFAULT_PLAYBOOK, is_default=True)
+    session.add(playbook)
+    await session.flush()
+    return playbook
+
+
+async def make_agent_run(session: AsyncSession, user: User) -> AgentRun:
+    run = AgentRun(user_id=user.id, objective="Find mid-market logistics prospects.")
+    session.add(run)
+    await session.flush()
+    return run

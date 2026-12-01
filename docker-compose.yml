@@ -10,12 +10,28 @@ x-backend-env: &backend-env
   LOG_JSON: "true"
   DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-prospectai}:${POSTGRES_PASSWORD:-prospectai}@db:5432/${POSTGRES_DB:-prospectai}
   REDIS_URL: redis://redis:6379/0
+  # Separate Redis database for the job queue, so queue traffic never mixes with rate limits.
+  CELERY_BROKER_URL: redis://redis:6379/1
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
   # Compose refuses to start if the secret is missing instead of running without auth.
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
   REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
   # Only read by `python -m app.db.seed`; empty means the seed command refuses to run.
   SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+  # AI provider. An empty key runs the app without AI features ("not configured").
+  # For Ollama on the host, use LLM_BASE_URL=http://host.docker.internal:11434/v1.
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+  LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+  LLM_STRUCTURED_OUTPUT_MODE: ${LLM_STRUCTURED_OUTPUT_MODE:-json_object}
+  LLM_MAX_TOKENS_PARAM: ${LLM_MAX_TOKENS_PARAM:-max_tokens}
+  LLM_INPUT_COST_PER_MILLION: ${LLM_INPUT_COST_PER_MILLION:-0}
+  LLM_OUTPUT_COST_PER_MILLION: ${LLM_OUTPUT_COST_PER_MILLION:-0}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+  EMBEDDING_DIM: ${EMBEDDING_DIM:-1536}
+  EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+  EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+  EMBEDDING_COST_PER_MILLION: ${EMBEDDING_COST_PER_MILLION:-0}
 
 services:
   db:
@@ -68,6 +84,23 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+
+  # Runs agent jobs. Scale with `docker compose up --scale worker=3`.
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.tasks.celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 
 volumes:
   pgdata:

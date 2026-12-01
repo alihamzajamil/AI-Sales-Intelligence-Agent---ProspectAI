@@ -1,12 +1,15 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Identity, Index, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, TimestampMixin, UUIDPrimaryKeyMixin, enum_column_type
 from app.models.enums import ActorType, ApprovalActionType, ApprovalStatus
+
+if TYPE_CHECKING:
+    from app.models.lead import Lead
 
 
 class ApprovalRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -51,6 +54,8 @@ class ApprovalRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     executed_at: Mapped[datetime | None]
     execution_result: Mapped[dict[str, Any] | None]
 
+    lead: Mapped["Lead | None"] = relationship(lazy="raise")
+
     __table_args__ = (
         Index("ix_approval_requests_status_created_at", "status", "created_at"),
         CheckConstraint(
@@ -81,8 +86,11 @@ class AuditLog(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     before: Mapped[dict[str, Any] | None]
     after: Mapped[dict[str, Any] | None]
     request_id: Mapped[str | None] = mapped_column(String(128))
+    # Insertion order: entries written in one transaction (proposed, approved, executed)
+    # can share a timestamp, and an audit trail must never show them out of order.
+    seq: Mapped[int] = mapped_column(BigInteger, Identity(always=True))
 
     __table_args__ = (
-        Index("ix_audit_logs_entity", "entity_type", "entity_id"),
+        Index("ix_audit_logs_entity", "entity_type", "entity_id", "seq"),
         Index("ix_audit_logs_created_at", "created_at"),
     )

@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 from httpx import AsyncClient
@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import AuditLog
 from app.models.enums import TaskStatus, UserRole
+from app.services.follow_ups import today
 from tests.integration.factories import (
     login_headers,
     make_company,
@@ -27,7 +28,7 @@ async def test_rep_creates_task_on_own_lead(
     rep = await make_login_user(db_session)
     company = await make_company(db_session, name="Acme")
     lead = await make_lead(db_session, company, owner_id=rep.id)
-    due = date.today() + timedelta(days=3)
+    due = today() + timedelta(days=3)
 
     response = await api_client.post(
         TASKS,
@@ -59,7 +60,7 @@ async def test_rep_cannot_add_tasks_to_others_leads(
 
     response = await api_client.post(
         TASKS,
-        json={"lead_id": str(lead.id), "title": "Sneaky", "due_date": date.today().isoformat()},
+        json={"lead_id": str(lead.id), "title": "Sneaky", "due_date": today().isoformat()},
         headers=await login_headers(api_client, rep),
     )
 
@@ -78,7 +79,7 @@ async def test_rep_cannot_assign_tasks_to_others(
         json={
             "lead_id": str(lead.id),
             "title": "Delegate",
-            "due_date": date.today().isoformat(),
+            "due_date": today().isoformat(),
             "assignee_id": str(colleague.id),
         },
         headers=await login_headers(api_client, rep),
@@ -105,7 +106,7 @@ async def test_invalid_task_input_is_rejected(
     payload = {
         "lead_id": str(lead.id),
         "title": "Call",
-        "due_date": date.today().isoformat(),
+        "due_date": today().isoformat(),
         **overrides,
     }
 
@@ -172,10 +173,10 @@ async def test_list_filters_mine_and_overdue(
     rep = await make_login_user(db_session)
     colleague = await make_login_user(db_session)
     lead = await make_lead(db_session, await make_company(db_session), owner_id=rep.id)
-    yesterday = date.today() - timedelta(days=1)
+    yesterday = today() - timedelta(days=1)
     overdue = await make_task(db_session, lead, rep, due_date=yesterday)
     await make_task(db_session, lead, rep, due_date=yesterday, status=TaskStatus.DONE)
-    await make_task(db_session, lead, rep, due_date=date.today() + timedelta(days=2))
+    await make_task(db_session, lead, rep, due_date=today() + timedelta(days=2))
     await make_task(db_session, lead, colleague, due_date=yesterday)
     headers = await login_headers(api_client, rep)
 

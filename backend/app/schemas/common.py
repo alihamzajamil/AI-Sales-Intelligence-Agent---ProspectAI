@@ -59,21 +59,22 @@ LinkedInUrl = Annotated[
 ]
 
 
-_NoControlCharacters = AfterValidator(_reject_control_characters)
+# Rejects control characters other than tab/newline, so multi-line text stays allowed.
+NoControlCharacters = AfterValidator(_reject_control_characters)
 
 # Trimmed text with length limits and no control characters, for user-supplied CRM text.
 NameText = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
-    _NoControlCharacters,
+    NoControlCharacters,
 ]
 ShortText = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
-    _NoControlCharacters,
+    NoControlCharacters,
 ]
 LongText = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=5000), _NoControlCharacters
+    str, StringConstraints(strip_whitespace=True, max_length=5000), NoControlCharacters
 ]
 
 

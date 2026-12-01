@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 import structlog
@@ -42,6 +43,8 @@ class AuditService:
             after=to_jsonable_python(after),
             # Bound by the request middleware; None for background jobs and scripts.
             request_id=structlog.contextvars.get_contextvars().get("request_id"),
+            # When the change happened, not when its transaction began (Postgres now()).
+            created_at=datetime.now(UTC),
         )
         self._session.add(entry)
         return entry

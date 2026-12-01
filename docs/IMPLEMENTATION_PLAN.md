@@ -331,3 +331,47 @@ that ends up incomplete will be listed in the README rather than hidden.
    migration time. Lexical (Postgres full-text) search works without embeddings.
 3. **Git** — not initialised for now, at the owner's request.
 4. **Pacing** — work pauses after each milestone for review and go-ahead.
+5. **LLM client (M5)** — the official `openai` SDK pointed at `LLM_BASE_URL`; nothing
+   outside `app/ai/provider.py` imports it. Structured output defaults to `json_object`
+   (supported by almost every compatible provider) with the schema in the prompt;
+   `json_schema` mode is available. Either way, correctness comes from our own Pydantic
+   validation plus one repair attempt, not from the provider's guarantees.
+6. **Untrusted data in prompts (M5)** — fenced in blocks tagged with a per-request random
+   nonce, governed by a fixed system policy, scanned by a pattern detector that is
+   regression-tested for zero false positives across the whole demo dataset.
+7. **AI spend (M5)** — per-user hourly call budget in Redis that fails closed; token
+   usage and cost are tracked per call from configurable prices (0 until set).
+8. **Scoring criteria (M6)** — five rule criteria (industry, size, title, purchasing power,
+   and geography, added because the profile already defines target markets) plus two AI
+   rubric criteria (business need, product fit). Seeded leads get rules-only scores;
+   AI-assisted scores only ever come from real model calls.
+9. **AI scoring failures (M6)** — provider-side failures degrade a hybrid score to rules
+   with `ai_status=unavailable` and the error code; a user's own AI budget being exhausted
+   returns 429 instead, so it is never mistaken for a normal result.
+10. **Outreach grounding (M7)** — the model cites a source label for every personalised
+    fact; a deterministic check verifies each fact against that source, flags figures that
+    appear nowhere in the record or playbook, leftover placeholders, and emails personalised
+    only by name/company/title. Failing drafts get one retry with the problems spelled out;
+    the final draft is always saved with its report rather than silently rewritten.
+11. **No fallback emails (M7)** — unlike scoring, outreach has no rules-only fallback: a
+    template posing as a personalised email is the failure this feature exists to prevent.
+    Drafts awaiting agent approval are read-only until decided in the Approval Center.
+12. **Approval execution (M8)** — approve and execute happen in one transaction under a row
+    lock (`SELECT ... FOR UPDATE` with a re-read), and only `pending_approval` can be decided.
+    Executors run inside a savepoint through the normal services, re-checking permissions as
+    the approver and verifying the record hasn't changed since the proposal; domain failures
+    mark the request `failed` with the reason, while unexpected errors roll everything back
+    and leave it pending. Rejected, executed and failed are all terminal.
+13. **Ordering of same-transaction events (M6–M8)** — Postgres `now()` is the transaction
+    start time, so stage events and audit entries carry an identity `seq` column, and scores,
+    drafts, proposals and audit entries record wall-clock creation time.
+14. **Agent design (M9)** — a fixed LangGraph workflow rather than a free-roaming agent: the
+    LLM interprets the objective, plans search refinements, ranks leads and summarises,
+    but every tool call passes a per-step allow-list and input schema, and write tools only
+    create approval requests. Tool failures are retried when transient and otherwise drop
+    one item; analysis and summary fall back to deterministic versions when the LLM fails.
+15. **Agent durability (M9)** — runs execute in a Celery worker (acks-late, requeued on
+    worker loss, retried on infrastructure errors) and LangGraph checkpoints every step to
+    Postgres in a separate `langgraph` schema, so a retried job resumes rather than
+    restarting. Limits on graph steps, tool calls, LLM calls (including those inside
+    tools), wall-clock time, and runs per user end a run cleanly with partial results.

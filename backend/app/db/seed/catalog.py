@@ -391,6 +391,7 @@ DEFAULT_SCORING_CONFIG: dict[str, Any] = {
         "company_size": 15,
         "title_relevance": 20,
         "purchasing_power": 10,
+        "geography": 5,
         "business_need": 20,
         "product_fit": 15,
     },

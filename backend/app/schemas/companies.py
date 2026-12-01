@@ -79,6 +79,17 @@ class CompanyRead(CompanyListItem):
     ai_generated_insights: list[CompanyInsightRead]
 
 
+class CompanySearchHit(CompanyListItem):
+    # Cosine similarity in semantic mode; None for keyword (lexical) matches.
+    similarity: float | None
+
+
+class CompanySearchResponse(BaseModel):
+    mode: Literal["semantic", "lexical"]
+    notice: str | None
+    items: list[CompanySearchHit]
+
+
 class CompanyFacets(BaseModel):
     industries: list[str]
     countries: list[str]

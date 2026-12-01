@@ -70,6 +70,14 @@ class FollowUpService:
     async def create(
         self, actor: User, data: FollowUpCreate, *, origin: Origin = Origin.MANUAL
     ) -> FollowUpRead:
+        task = await self.add(actor, data, origin=origin)
+        await self._session.commit()
+        return await self._read(task.id)
+
+    async def add(
+        self, actor: User, data: FollowUpCreate, *, origin: Origin = Origin.MANUAL
+    ) -> FollowUpTask:
+        """Create a task without committing, so it can join a larger transaction."""
         lead = await self._leads.get(data.lead_id)
         if lead is None:
             raise UnprocessableError("Lead not found.", details={"field": "lead_id"})
@@ -86,8 +94,7 @@ class FollowUpService:
         self._tasks.add(task)
         await self._session.flush()
         self._record(actor, "follow_up.created", task, before=None)
-        await self._session.commit()
-        return await self._read(task.id)
+        return task
 
     async def update(self, actor: User, task_id: uuid.UUID, data: FollowUpUpdate) -> FollowUpRead:
         task, lead = await self._get_with_lead(task_id)

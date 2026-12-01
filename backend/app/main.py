@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
+from app.ai.provider import LLMProvider, OpenAICompatibleProvider
 from app.api import health
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
@@ -30,10 +31,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.redis = redis
-        logger.info("startup", environment=settings.environment)
+        # No key means AI features answer "not configured" instead of failing at startup:
+        # the CRM is fully usable without an LLM.
+        llm: LLMProvider | None = (
+            OpenAICompatibleProvider(settings) if settings.llm_configured else None
+        )
+        app.state.llm_provider = llm
+        logger.info(
+            "startup",
+            environment=settings.environment,
+            llm_configured=llm is not None,
+            llm_model=settings.llm_model if llm else None,
+        )
         try:
             yield
         finally:
+            if llm is not None:
+                await llm.aclose()
             await redis.aclose()
             await engine.dispose()
             logger.info("shutdown")

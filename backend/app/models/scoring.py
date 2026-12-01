@@ -62,6 +62,10 @@ class LeadScore(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     missing_information: Mapped[list[Any]] = mapped_column(default=list)
     recommended_action: Mapped[str] = mapped_column(Text)
     ai_status: Mapped[AIStatus] = mapped_column(enum_column_type(AIStatus, "lead_score_ai_status"))
+    # Why the AI part is missing (e.g. "llm_not_configured"), so the UI can explain it.
+    ai_error: Mapped[str | None] = mapped_column(String(50))
+    # Share of applicable criterion weight that could actually be evaluated (0-1).
+    data_coverage: Mapped[float | None]
 
     model: Mapped[str | None] = mapped_column(String(100))
     prompt_version: Mapped[str | None] = mapped_column(String(50))

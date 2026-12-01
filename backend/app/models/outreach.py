@@ -1,13 +1,16 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import ForeignKey, Index, Numeric, String, Text, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, enum_column_type
 from app.models.enums import DraftStatus, EmailTone, EmailType
+
+if TYPE_CHECKING:
+    from app.models.lead import Lead
 
 
 class SalesPlaybook(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -52,6 +55,8 @@ class OutreachDraft(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     personalization_facts: Mapped[list[Any]] = mapped_column(default=list)
     grounding_report: Mapped[dict[str, Any] | None]
     rationale: Mapped[str | None] = mapped_column(Text)
+    # Salesperson-supplied context the draft was generated with; reused on regeneration.
+    product_notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[DraftStatus] = mapped_column(
         enum_column_type(DraftStatus, "draft_status"), default=DraftStatus.DRAFT, index=True
     )
@@ -77,3 +82,5 @@ class OutreachDraft(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     approved_at: Mapped[datetime | None]
+
+    lead: Mapped["Lead"] = relationship(lazy="raise")

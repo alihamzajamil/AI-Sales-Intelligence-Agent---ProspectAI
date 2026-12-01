@@ -56,7 +56,7 @@ class FollowUpRepository:
     async def get(self, task_id: uuid.UUID, *, for_update: bool = False) -> FollowUpTask | None:
         query = select(FollowUpTask).where(FollowUpTask.id == task_id)
         if for_update:
-            query = query.with_for_update(of=FollowUpTask)
+            query = query.with_for_update(of=FollowUpTask).execution_options(populate_existing=True)
         return await self._session.scalar(query)
 
     async def get_with_relations(self, task_id: uuid.UUID) -> FollowUpTask | None:

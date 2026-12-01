@@ -166,18 +166,43 @@ class LeadService:
         return await self.get_detail(lead.id)
 
     async def change_stage(self, actor: User, lead_id: uuid.UUID, stage: LeadStage) -> LeadDetail:
+        await self.move_stage(actor, lead_id, stage)
+        await self._session.commit()
+        return await self.get_detail(lead_id)
+
+    async def move_stage(
+        self,
+        actor: User,
+        lead_id: uuid.UUID,
+        stage: LeadStage,
+        *,
+        source: StageChangeSource = StageChangeSource.USER,
+    ) -> Lead:
+        """Move a lead without committing, so callers can make it part of a larger
+        transaction (e.g. executing an approved action)."""
         lead = await self._get_for_update(lead_id)
         ensure_can_modify_lead(actor, lead)
         # Re-selecting the current stage is a no-op rather than an error, which keeps
         # drag-and-drop on the pipeline board forgiving.
         if lead.stage != stage:
             before = lead_snapshot(lead)
-            record_stage_change(
-                self._session, lead, stage, changed_by=actor.id, source=StageChangeSource.USER
-            )
+            record_stage_change(self._session, lead, stage, changed_by=actor.id, source=source)
             self._audit_lead(actor, "lead.stage_changed", lead, before=before)
-            await self._session.commit()
-        return await self.get_detail(lead.id)
+        return lead
+
+    async def assign_owner(
+        self, actor: User, lead_id: uuid.UUID, owner_id: uuid.UUID | None
+    ) -> Lead:
+        """Reassign (or unassign) a lead without committing. Managers only."""
+        ensure_manager(actor, "reassign leads")
+        lead = await self._get_for_update(lead_id)
+        if owner_id is not None:
+            await self._ensure_valid_owner(owner_id)
+        if lead.owner_id != owner_id:
+            before = lead_snapshot(lead)
+            lead.owner_id = owner_id
+            self._audit_lead(actor, "lead.assigned", lead, before=before)
+        return lead
 
     async def delete(self, actor: User, lead_id: uuid.UUID) -> None:
         ensure_manager(actor, "delete leads")

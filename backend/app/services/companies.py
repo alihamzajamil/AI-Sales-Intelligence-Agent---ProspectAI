@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.embeddings import EmbeddingService
 from app.core.errors import ConflictError, NotFoundError
 from app.models import Company, User
 from app.models.enums import ActorType, DataSource, Provenance
@@ -14,6 +15,8 @@ from app.schemas.companies import (
     CompanyInsightRead,
     CompanyListItem,
     CompanyRead,
+    CompanySearchHit,
+    CompanySearchResponse,
     CompanyUpdate,
 )
 from app.services.access import ensure_manager
@@ -34,6 +37,18 @@ _AUDITED_FIELDS = (
     "products_services",
     "target_segments",
     "sales_notes",
+)
+
+
+# Fields that feed the company's embedding (see company_embedding_text).
+_EMBEDDED_FIELDS = (
+    "name",
+    "industry",
+    "country",
+    "employee_range",
+    "description",
+    "products_services",
+    "target_segments",
 )
 
 
@@ -108,6 +123,49 @@ class CompanyService:
             ],
         )
 
+    async def semantic_search(
+        self, query: str, limit: int, embeddings: EmbeddingService
+    ) -> CompanySearchResponse:
+        """Rank companies by meaning rather than keywords.
+
+        Falls back to keyword search, and says so in the response, when no AI provider is
+        configured or nothing has been embedded yet. Provider failures are not hidden
+        behind the fallback: they surface as errors.
+        """
+        embedded, _ = await self._companies.embedding_coverage()
+        if not embeddings.configured or embedded == 0:
+            rows, _ = await self._companies.search(
+                CompanyFilters(q=query), "name", PageParams(page=1, page_size=limit)
+            )
+            notice = (
+                "Semantic search needs an AI provider; showing keyword matches."
+                if not embeddings.configured
+                else "No company embeddings yet; showing keyword matches."
+            )
+            return CompanySearchResponse(
+                mode="lexical",
+                notice=notice,
+                items=[
+                    CompanySearchHit(**to_list_item(c, n).model_dump(), similarity=None)
+                    for c, n in rows
+                ],
+            )
+
+        vector = await embeddings.embed_query(query)
+        nearest = await self._companies.nearest(vector, limit)
+        counts = await self._companies.lead_counts([c.id for c, _ in nearest])
+        return CompanySearchResponse(
+            mode="semantic",
+            notice=None,
+            items=[
+                CompanySearchHit(
+                    **to_list_item(c, counts.get(c.id, 0)).model_dump(),
+                    similarity=round(1 - distance, 4),
+                )
+                for c, distance in nearest
+            ],
+        )
+
     async def facets(self) -> CompanyFacets:
         industries, countries = await self._companies.facets()
         return CompanyFacets(industries=industries, countries=countries)
@@ -149,6 +207,10 @@ class CompanyService:
             # Clearing the headcount without giving a range leaves the size unknown.
             company.employee_range = data.employee_range
         _apply_derived_fields(company)
+        if any(before[f] != getattr(company, f) for f in _EMBEDDED_FIELDS):
+            # A stale vector would keep matching the old description; clearing it means
+            # the next embedding refresh picks the company up again.
+            company.embedding = None
 
         self._audit.record(
             actor_type=ActorType.USER,

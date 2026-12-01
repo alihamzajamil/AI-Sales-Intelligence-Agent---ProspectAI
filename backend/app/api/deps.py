@@ -12,6 +12,9 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.embeddings import EmbeddingService
+from app.ai.provider import LLMProvider
+from app.ai.structured import StructuredLLM
 from app.core.config import Settings
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.rate_limit import RateLimiter
@@ -51,6 +54,25 @@ def get_health_service(request: Request, settings: SettingsDep) -> HealthService
 
 def get_rate_limiter(request: Request) -> RateLimiter:
     return RateLimiter(request.app.state.redis)
+
+
+def get_llm_provider(request: Request) -> LLMProvider | None:
+    provider: LLMProvider | None = request.app.state.llm_provider
+    return provider
+
+
+def get_structured_llm(request: Request, settings: SettingsDep) -> StructuredLLM:
+    return StructuredLLM(
+        get_llm_provider(request), settings, limiter=RateLimiter(request.app.state.redis)
+    )
+
+
+def get_embedding_service(request: Request, settings: SettingsDep) -> EmbeddingService:
+    return EmbeddingService(get_llm_provider(request), settings)
+
+
+StructuredLLMDep = Annotated[StructuredLLM, Depends(get_structured_llm)]
+EmbeddingServiceDep = Annotated[EmbeddingService, Depends(get_embedding_service)]
 
 
 def get_auth_service(session: DbSession, settings: SettingsDep) -> AuthService:

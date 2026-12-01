@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, EmbeddingServiceDep
 from app.repositories.companies import CompanyFilters
 from app.schemas.common import Page, PageParams
 from app.schemas.companies import (
@@ -11,6 +11,7 @@ from app.schemas.companies import (
     CompanyFacets,
     CompanyListItem,
     CompanyRead,
+    CompanySearchResponse,
     CompanySort,
     CompanyUpdate,
 )
@@ -52,6 +53,18 @@ async def list_companies(
 async def company_facets(_: CurrentUser, companies: CompanyServiceDep) -> CompanyFacets:
     """Distinct industries and countries, for populating filter controls."""
     return await companies.facets()
+
+
+@router.get("/semantic-search", response_model=CompanySearchResponse)
+async def semantic_company_search(
+    _: CurrentUser,
+    companies: CompanyServiceDep,
+    embeddings: EmbeddingServiceDep,
+    q: Annotated[str, Query(min_length=2, max_length=300)],
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> CompanySearchResponse:
+    """Find companies by meaning, e.g. "distributors struggling with invoice volume"."""
+    return await companies.semantic_search(q, limit, embeddings)
 
 
 @router.get("/{company_id}", response_model=CompanyRead)
