@@ -1,6 +1,6 @@
 # ProspectAI — Implementation Plan
 
-Status: **draft for review** · Last updated: 2026-11-27
+Status: **draft for review** · Last updated: 2026-12-02
 
 This document is the working plan for building ProspectAI. It records what exists
 today, the decisions taken before writing code, and the milestone order with the
@@ -95,8 +95,15 @@ backend/
   tests/
     unit/ integration/ agent/ security/
 frontend/
-  src/ (pages/, components/, features/, lib/api/, hooks/)
-  e2e/                   # Playwright
+  src/
+    pages/               # one lazily loaded module per route
+    features/            # page-specific pieces (score panel, approval controls, agent run parsing, ...)
+    components/          # layout shell, shared status/empty/error components, shadcn/ui primitives (ui/)
+    api/                 # TanStack Query hooks per resource
+    lib/api/             # typed client, error envelope, generated OpenAPI types (schema.d.ts)
+    auth/ theme/ hooks/  # session context, light/dark theme, URL-state and debounce hooks
+    test/                # msw server, typed fixtures, render helper
+  e2e/                   # Playwright (M12)
 datasets/                # demo dataset + labeled evaluation datasets
 docs/                    # this plan, architecture notes, evaluation report
 ```
@@ -375,3 +382,55 @@ that ends up incomplete will be listed in the README rather than hidden.
     Postgres in a separate `langgraph` schema, so a retried job resumes rather than
     restarting. Limits on graph steps, tool calls, LLM calls (including those inside
     tools), wall-clock time, and runs per user end a run cleanly with partial results.
+16. **Evaluation data (M10)** — 120 synthetic leads generated from a fixed seed and labelled
+    by a written rule over each lead's *true* attributes. Need exists only in description
+    text, and some sizes, revenues and industries are hidden from the scorer, so the
+    labels cannot be reproduced by the scoring rules themselves. A test pins the committed
+    file to the generator output, and the loader rejects labels that disagree with the rule.
+17. **Evaluation honesty (M10)** — strategies or suites that need a provider are reported
+    and stored as *not run*, never estimated; hybrid items that fell back to rules are
+    excluded from hybrid metrics; undefined metrics are `n/a`, not 0; precision and recall
+    carry Wilson intervals. The agent suite runs on a separate, freshly migrated database.
+    Results and methodology are in `docs/EVALUATION.md`.
+18. **Frontend API contract (M11)** — TypeScript types are generated from the backend's
+    OpenAPI schema (`npm run gen:api`) and every call goes through `openapi-fetch`, so a
+    renamed field or enum value fails the type-check instead of rendering blank. One
+    backend endpoint was added for the UI: `GET /dashboard/summary` returns the KPIs and a
+    recent-AI-activity feed (agent runs, AI/hybrid scores, drafts and agent proposals; rules
+    scores and human-made requests are deliberately not "AI activity").
+19. **Browser session (M11)** — the access token lives only in memory; on reload the app
+    trades the httpOnly refresh cookie for a new one. Because refresh tokens rotate and a
+    reused one revokes the whole family, refreshes are single-flight, and a request that
+    gets a 401 retries exactly once after a refresh.
+20. **No fake UI (M11)** — every control calls a real endpoint. AI actions (AI score, draft
+    generation, agent runs, semantic search) are disabled with the reason shown while no
+    provider is configured; the evaluation page shows only stored runs and marks the rest
+    "not run". Role-gated actions are hidden from roles the backend would refuse. List
+    filters live in the URL and are checked against the allowed values, so a stale link
+    falls back to defaults instead of sending a bad filter.
+21. **Frontend tooling (M11)** — Vite 8, TypeScript 7 and oxlint. `openapi-typescript` still
+    declares a TypeScript 5 peer, so `gen:api` runs it through `npx` with TS 5 rather than
+    pinning the project back. A small theme provider (plus a pre-paint script in
+    `index.html`) replaces `next-themes`, whose injected script React 19 warns about.
+22. **Frontend tests (M11)** — Vitest, Testing Library and msw. Smoke tests render the real
+    route tree for every page with a static signed-in user and fixtures typed against the
+    generated schema; any request without a handler fails the test. Client tests cover the
+    error envelope, single-flight refresh and the 401 retry. The agent run view is tested
+    with fixtures because no run can execute until an API key is set. A frontend container
+    in Docker Compose is left to M12's full Compose verification.
+23. **Serving the frontend (M12)** — the built app runs in an unprivileged nginx container
+    that also proxies `/api` on the same origin, so the SameSite=Strict refresh cookie
+    needs no CORS. nginx sits alone on a small `edge` network with a fixed address, and the
+    API trusts `X-Forwarded-For` only from that address (`FORWARDED_ALLOW_IPS`). Login rate
+    limits therefore see real clients rather than one shared proxy IP, while a client that
+    connects to the API directly can't forge its address.
+24. **End-to-end tests (M12)** — Playwright runs against the full Compose stack, started by
+    `scripts/e2e.sh` as a separate Compose project with its own ports, volumes, network and
+    generated secrets, so it never touches development data. The stack runs without an AI
+    provider so results are deterministic; model calls have their own live tests. Each test
+    signs in afresh because refresh tokens rotate and a replayed one ends the session, and
+    the stack raises the login rate limits (configurable through Compose) to allow for that.
+    Any uncaught page error or console error fails a test.
+25. **CI (M12)** — GitHub Actions runs three jobs: backend (ruff, mypy, pytest against
+    Postgres and Redis service containers), frontend (type-check, lint, Vitest, build), and
+    end-to-end, which calls the same `scripts/e2e.sh` as a local run.

@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import ForeignKey, Index, String, Text, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, UUIDPrimaryKeyMixin, enum_column_type
 from app.models.enums import EvaluationRunStatus, EvaluationSuite
@@ -43,6 +43,8 @@ class EvaluationRun(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     error: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime]
     finished_at: Mapped[datetime | None]
+
+    dataset: Mapped[EvaluationDataset] = relationship(lazy="raise")
 
     __table_args__ = (Index("ix_evaluation_runs_suite_created_at", "suite", "created_at"),)
 

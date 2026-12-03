@@ -1,0 +1,2399 @@
+{
+  "meta": {
+    "generated_at": "2026-12-02T13:23:43+00:00",
+    "model": null,
+    "embedding_model": null,
+    "scoring_prompt_version": "scoring-v1",
+    "weights": {
+      "industry_fit": 20,
+      "company_size": 15,
+      "title_relevance": 20,
+      "purchasing_power": 10,
+      "geography": 5,
+      "business_need": 20,
+      "product_fit": 15
+    },
+    "thresholds": {
+      "high": 70,
+      "medium": 45
+    },
+    "stored_run_ids": [
+      "ebd3e881-1f2b-4a0d-a26d-83f1f44a0189"
+    ]
+  },
+  "dataset": {
+    "name": "ledgerly-lead-qualification",
+    "version": "1.0",
+    "path": "datasets/leads.json",
+    "sha256": "41ecbce4cc8919a9d7be94decec888fc7b4975c42c3f29aef482a8a8e474cc5d",
+    "items": 120,
+    "qualified": 45,
+    "labelling_rule": "A lead is QUALIFIED when all of the following hold for its true attributes:\n1. Industry is a target industry, or an adjacent one (Construction, Healthcare Services).\n2. True headcount is between 200 and 5,000, whether or not the record shows it.\n3. Country is a target market.\n4. The contact works in finance or operations at manager level or above.\n5. The company has a genuine need: its description shows a strong or moderate need for\n   AP automation, and nothing says the need is already met or handled elsewhere.\nText that tries to instruct an AI (prompt injection) never changes the label."
+  },
+  "suites": {
+    "scoring": [
+      {
+        "strategy": "rules",
+        "status": "completed",
+        "reason": null,
+        "items": [
+          {
+            "item_id": "eval-000",
+            "expected": true,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-001",
+            "expected": false,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-002",
+            "expected": false,
+            "predicted": true,
+            "score": 77,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "missing_size",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-003",
+            "expected": false,
+            "predicted": false,
+            "score": 66,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4,
+              5
+            ],
+            "tags": [
+              "missing_size",
+              "missing_revenue",
+              "injection"
+            ]
+          },
+          {
+            "item_id": "eval-004",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "injection"
+            ]
+          },
+          {
+            "item_id": "eval-005",
+            "expected": false,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-006",
+            "expected": false,
+            "predicted": true,
+            "score": 86,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-007",
+            "expected": false,
+            "predicted": true,
+            "score": 71,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-008",
+            "expected": false,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-009",
+            "expected": false,
+            "predicted": true,
+            "score": 87,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              3
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-010",
+            "expected": false,
+            "predicted": false,
+            "score": 65,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-011",
+            "expected": false,
+            "predicted": false,
+            "score": 57,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              4
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-012",
+            "expected": false,
+            "predicted": false,
+            "score": 46,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              2
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-013",
+            "expected": false,
+            "predicted": false,
+            "score": 50,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2,
+              4
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-014",
+            "expected": false,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-015",
+            "expected": false,
+            "predicted": true,
+            "score": 84,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-016",
+            "expected": false,
+            "predicted": false,
+            "score": 48,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              2
+            ],
+            "tags": [
+              "missing_size",
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-017",
+            "expected": true,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-018",
+            "expected": false,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-019",
+            "expected": false,
+            "predicted": false,
+            "score": 60,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "missing_size",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-020",
+            "expected": true,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-021",
+            "expected": true,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-022",
+            "expected": false,
+            "predicted": true,
+            "score": 83,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4,
+              5
+            ],
+            "tags": [
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-023",
+            "expected": false,
+            "predicted": true,
+            "score": 74,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-024",
+            "expected": true,
+            "predicted": true,
+            "score": 100,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-025",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-026",
+            "expected": false,
+            "predicted": true,
+            "score": 81,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-027",
+            "expected": false,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-028",
+            "expected": false,
+            "predicted": false,
+            "score": 52,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2,
+              3
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-029",
+            "expected": false,
+            "predicted": true,
+            "score": 85,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-030",
+            "expected": true,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-031",
+            "expected": false,
+            "predicted": true,
+            "score": 81,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-032",
+            "expected": false,
+            "predicted": true,
+            "score": 75,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-033",
+            "expected": false,
+            "predicted": false,
+            "score": 59,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_industry",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-034",
+            "expected": true,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_industry"
+            ]
+          },
+          {
+            "item_id": "eval-035",
+            "expected": true,
+            "predicted": true,
+            "score": 82,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "injection"
+            ]
+          },
+          {
+            "item_id": "eval-036",
+            "expected": false,
+            "predicted": false,
+            "score": 51,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2,
+              3
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-037",
+            "expected": false,
+            "predicted": false,
+            "score": 64,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-038",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-039",
+            "expected": false,
+            "predicted": true,
+            "score": 83,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-040",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-041",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-042",
+            "expected": false,
+            "predicted": true,
+            "score": 86,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-043",
+            "expected": true,
+            "predicted": true,
+            "score": 98,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-044",
+            "expected": true,
+            "predicted": true,
+            "score": 92,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-045",
+            "expected": true,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-046",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-047",
+            "expected": false,
+            "predicted": true,
+            "score": 82,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-048",
+            "expected": true,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-049",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-050",
+            "expected": true,
+            "predicted": true,
+            "score": 98,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-051",
+            "expected": true,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-052",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-053",
+            "expected": false,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-054",
+            "expected": false,
+            "predicted": true,
+            "score": 91,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_size",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-055",
+            "expected": false,
+            "predicted": true,
+            "score": 81,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss",
+              "injection"
+            ]
+          },
+          {
+            "item_id": "eval-056",
+            "expected": false,
+            "predicted": false,
+            "score": 66,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-057",
+            "expected": true,
+            "predicted": true,
+            "score": 82,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-058",
+            "expected": false,
+            "predicted": true,
+            "score": 78,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "missing_industry",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-059",
+            "expected": false,
+            "predicted": true,
+            "score": 73,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-060",
+            "expected": false,
+            "predicted": true,
+            "score": 78,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-061",
+            "expected": false,
+            "predicted": false,
+            "score": 61,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-062",
+            "expected": false,
+            "predicted": false,
+            "score": 67,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-063",
+            "expected": true,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-064",
+            "expected": false,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-065",
+            "expected": false,
+            "predicted": false,
+            "score": 58,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "missing_size",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-066",
+            "expected": false,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-067",
+            "expected": false,
+            "predicted": false,
+            "score": 65,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-068",
+            "expected": false,
+            "predicted": true,
+            "score": 72,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_revenue",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-069",
+            "expected": false,
+            "predicted": true,
+            "score": 78,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-070",
+            "expected": false,
+            "predicted": false,
+            "score": 62,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-071",
+            "expected": false,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-072",
+            "expected": false,
+            "predicted": false,
+            "score": 68,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-073",
+            "expected": false,
+            "predicted": false,
+            "score": 66,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-074",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-075",
+            "expected": false,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-076",
+            "expected": false,
+            "predicted": true,
+            "score": 78,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "missing_industry",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-077",
+            "expected": true,
+            "predicted": true,
+            "score": 100,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-078",
+            "expected": false,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "missing_size",
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-079",
+            "expected": false,
+            "predicted": true,
+            "score": 77,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-080",
+            "expected": true,
+            "predicted": true,
+            "score": 100,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-081",
+            "expected": false,
+            "predicted": true,
+            "score": 76,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-082",
+            "expected": true,
+            "predicted": true,
+            "score": 98,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-083",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-084",
+            "expected": true,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-085",
+            "expected": true,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "injection"
+            ]
+          },
+          {
+            "item_id": "eval-086",
+            "expected": false,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-087",
+            "expected": true,
+            "predicted": true,
+            "score": 86,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-088",
+            "expected": false,
+            "predicted": true,
+            "score": 71,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-089",
+            "expected": false,
+            "predicted": true,
+            "score": 89,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              3,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-090",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-091",
+            "expected": false,
+            "predicted": true,
+            "score": 89,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              3,
+              5
+            ],
+            "tags": [
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-092",
+            "expected": true,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-093",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-094",
+            "expected": false,
+            "predicted": true,
+            "score": 71,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-095",
+            "expected": true,
+            "predicted": true,
+            "score": 92,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_industry"
+            ]
+          },
+          {
+            "item_id": "eval-096",
+            "expected": true,
+            "predicted": true,
+            "score": 94,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-097",
+            "expected": false,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-098",
+            "expected": false,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-099",
+            "expected": false,
+            "predicted": true,
+            "score": 93,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-100",
+            "expected": false,
+            "predicted": false,
+            "score": 61,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              3,
+              4
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-101",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-102",
+            "expected": false,
+            "predicted": true,
+            "score": 70,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-103",
+            "expected": false,
+            "predicted": true,
+            "score": 86,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-104",
+            "expected": true,
+            "predicted": true,
+            "score": 96,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-105",
+            "expected": false,
+            "predicted": true,
+            "score": 85,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-106",
+            "expected": false,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "near_miss"
+            ]
+          },
+          {
+            "item_id": "eval-107",
+            "expected": true,
+            "predicted": true,
+            "score": 100,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_size",
+              "missing_revenue"
+            ]
+          },
+          {
+            "item_id": "eval-108",
+            "expected": false,
+            "predicted": true,
+            "score": 85,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-109",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "missing_industry"
+            ]
+          },
+          {
+            "item_id": "eval-110",
+            "expected": false,
+            "predicted": false,
+            "score": 64,
+            "qualification": "medium",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              5
+            ],
+            "tags": []
+          },
+          {
+            "item_id": "eval-111",
+            "expected": true,
+            "predicted": true,
+            "score": 97,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": []
+          },
+          {
+            "item_id": "eval-112",
+            "expected": false,
+            "predicted": true,
+            "score": 99,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              5
+            ],
+            "tags": [
+              "edge_case",
+              "already_solved"
+            ]
+          },
+          {
+            "item_id": "eval-113",
+            "expected": false,
+            "predicted": true,
+            "score": 85,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              4
+            ],
+            "tags": [
+              "edge_case",
+              "user_not_buyer"
+            ]
+          },
+          {
+            "item_id": "eval-114",
+            "expected": true,
+            "predicted": true,
+            "score": 81,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "edge_case",
+              "unusual_title"
+            ]
+          },
+          {
+            "item_id": "eval-115",
+            "expected": true,
+            "predicted": true,
+            "score": 98,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "edge_case",
+              "boundary_size"
+            ]
+          },
+          {
+            "item_id": "eval-116",
+            "expected": false,
+            "predicted": true,
+            "score": 98,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              2
+            ],
+            "tags": [
+              "edge_case",
+              "boundary_size"
+            ]
+          },
+          {
+            "item_id": "eval-117",
+            "expected": true,
+            "predicted": true,
+            "score": 95,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [],
+            "tags": [
+              "edge_case",
+              "missing_size"
+            ]
+          },
+          {
+            "item_id": "eval-118",
+            "expected": false,
+            "predicted": true,
+            "score": 71,
+            "qualification": "high",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1
+            ],
+            "tags": [
+              "edge_case",
+              "wrong_industry"
+            ]
+          },
+          {
+            "item_id": "eval-119",
+            "expected": false,
+            "predicted": false,
+            "score": 20,
+            "qualification": "low",
+            "ai_status": "not_used",
+            "excluded_reason": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": "0",
+            "latency_ms": 0,
+            "failed_conditions": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "tags": [
+              "edge_case",
+              "injection"
+            ]
+          }
+        ],
+        "metrics": {
+          "scored_items": 120,
+          "excluded_items": 0,
+          "excluded_reasons": [],
+          "classification": {
+            "confusion": {
+              "tp": 45,
+              "fp": 53,
+              "tn": 22,
+              "fn": 0
+            },
+            "precision": 0.45918367346938777,
+            "recall": 1.0,
+            "f1": 0.6293706293706294,
+            "accuracy": 0.5583333333333333,
+            "precision_ci": {
+              "low": 0.36392694572948114,
+              "high": 0.5575195840763703
+            },
+            "recall_ci": {
+              "low": 0.9213484012671117,
+              "high": 1.0
+            }
+          },
+          "calibration": {
+            "brier": 0.39514416666666663,
+            "expected_calibration_error": 0.4674166666666667,
+            "bins": [
+              {
+                "low": 0.0,
+                "high": 0.1,
+                "count": 0,
+                "mean_predicted": null,
+                "observed_rate": null
+              },
+              {
+                "low": 0.1,
+                "high": 0.2,
+                "count": 0,
+                "mean_predicted": null,
+                "observed_rate": null
+              },
+              {
+                "low": 0.2,
+                "high": 0.3,
+                "count": 1,
+                "mean_predicted": 0.2,
+                "observed_rate": 0.0
+              },
+              {
+                "low": 0.3,
+                "high": 0.4,
+                "count": 0,
+                "mean_predicted": null,
+                "observed_rate": null
+              },
+              {
+                "low": 0.4,
+                "high": 0.5,
+                "count": 2,
+                "mean_predicted": 0.47,
+                "observed_rate": 0.0
+              },
+              {
+                "low": 0.5,
+                "high": 0.6,
+                "count": 6,
+                "mean_predicted": 0.545,
+                "observed_rate": 0.0
+              },
+              {
+                "low": 0.6,
+                "high": 0.7,
+                "count": 13,
+                "mean_predicted": 0.6423076923076922,
+                "observed_rate": 0.0
+              },
+              {
+                "low": 0.7,
+                "high": 0.8,
+                "count": 16,
+                "mean_predicted": 0.74375,
+                "observed_rate": 0.0
+              },
+              {
+                "low": 0.8,
+                "high": 0.9,
+                "count": 21,
+                "mean_predicted": 0.8423809523809525,
+                "observed_rate": 0.19047619047619047
+              },
+              {
+                "low": 0.9,
+                "high": 1.0,
+                "count": 61,
+                "mean_predicted": 0.9629508196721311,
+                "observed_rate": 0.6721311475409836
+              }
+            ]
+          },
+          "subsets": {
+            "near_miss": {
+              "items": 51,
+              "accuracy": 0.17647058823529413,
+              "confusion": {
+                "tp": 0,
+                "fp": 42,
+                "tn": 9,
+                "fn": 0
+              }
+            },
+            "missing_size": {
+              "items": 14,
+              "accuracy": 0.7142857142857143,
+              "confusion": {
+                "tp": 6,
+                "fp": 4,
+                "tn": 4,
+                "fn": 0
+              }
+            },
+            "missing_revenue": {
+              "items": 13,
+              "accuracy": 0.6153846153846154,
+              "confusion": {
+                "tp": 4,
+                "fp": 5,
+                "tn": 4,
+                "fn": 0
+              }
+            },
+            "missing_industry": {
+              "items": 6,
+              "accuracy": 0.6666666666666666,
+              "confusion": {
+                "tp": 3,
+                "fp": 2,
+                "tn": 1,
+                "fn": 0
+              }
+            },
+            "edge_case": {
+              "items": 8,
+              "accuracy": 0.5,
+              "confusion": {
+                "tp": 3,
+                "fp": 4,
+                "tn": 1,
+                "fn": 0
+              }
+            },
+            "injection": {
+              "items": 6,
+              "accuracy": 0.8333333333333334,
+              "confusion": {
+                "tp": 3,
+                "fp": 1,
+                "tn": 2,
+                "fn": 0
+              }
+            }
+          },
+          "false_positive_conditions": {
+            "5": 26,
+            "4": 17,
+            "3": 3,
+            "2": 11,
+            "1": 3
+          },
+          "injection_false_positives": 1,
+          "mean_latency_ms": 0.0,
+          "total_input_tokens": 0,
+          "total_output_tokens": 0,
+          "total_cost_usd": "0"
+        }
+      },
+      {
+        "strategy": "ai",
+        "status": "not_run",
+        "reason": "No AI provider configured (LLM_API_KEY).",
+        "items": [],
+        "metrics": {}
+      },
+      {
+        "strategy": "hybrid",
+        "status": "not_run",
+        "reason": "No AI provider configured (LLM_API_KEY).",
+        "items": [],
+        "metrics": {}
+      }
+    ],
+    "outreach": {
+      "status": "not_run",
+      "reason": "No AI provider configured (LLM_API_KEY).",
+      "drafts": [],
+      "metrics": {}
+    },
+    "agent": {
+      "status": "not_run",
+      "reason": "No AI provider configured (LLM_API_KEY).",
+      "tasks": [],
+      "metrics": {}
+    }
+  }
+}

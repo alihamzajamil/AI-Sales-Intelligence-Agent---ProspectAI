@@ -17,6 +17,7 @@ import structlog
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.core.errors import (
     AppError,
@@ -184,6 +185,35 @@ class ApprovalService:
         return ApprovalDetail(
             **self._to_read(actor, request).model_dump(),
             history=[AuditEntry.model_validate(h) for h in history],
+            item_leads=await self._item_leads(request),
+        )
+
+    async def _item_leads(self, request: ApprovalRequest) -> list[ApprovalLeadRef]:
+        """Resolve the leads a bulk proposal names, in payload order."""
+        if request.action_type != ApprovalActionType.BULK_QUALIFY:
+            return []
+        try:
+            ids = [
+                item.lead_id for item in BulkQualifyPayload.model_validate(request.payload).items
+            ]
+        except ValidationError:
+            return []  # an altered payload is reported by approve(); don't fail the read
+        leads = {
+            lead.id: lead
+            for lead in await self._session.scalars(
+                select(Lead).where(Lead.id.in_(ids)).options(joinedload(Lead.company))
+            )
+        }
+        return [self._lead_ref(leads[i]) for i in ids if i in leads]
+
+    @staticmethod
+    def _lead_ref(lead: Lead) -> ApprovalLeadRef:
+        return ApprovalLeadRef(
+            id=lead.id,
+            first_name=lead.first_name,
+            last_name=lead.last_name,
+            company_name=lead.company.name,
+            stage=lead.stage,
         )
 
     # --- deciding ---
@@ -301,17 +331,7 @@ class ApprovalService:
             status=request.status,
             payload=request.payload,
             explanation=request.explanation,
-            lead=(
-                ApprovalLeadRef(
-                    id=lead.id,
-                    first_name=lead.first_name,
-                    last_name=lead.last_name,
-                    company_name=lead.company.name,
-                    stage=lead.stage,
-                )
-                if lead
-                else None
-            ),
+            lead=self._lead_ref(lead) if lead else None,
             requested_by_user_id=request.requested_by_user_id,
             agent_run_id=request.agent_run_id,
             decided_by_id=request.decided_by_id,

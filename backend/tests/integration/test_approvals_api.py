@@ -393,6 +393,10 @@ async def test_bulk_qualify_proposal_and_partial_skip(
     body = proposal.json()
     assert body["action_type"] == "bulk_qualify"
     assert [i["lead_id"] for i in body["payload"]["items"]] == [str(lead.id) for lead in strong]
+    # The approver sees who each item is, in payload order.
+    assert [(r["id"], r["last_name"], r["company_name"]) for r in body["item_leads"]] == [
+        (str(lead.id), lead.last_name, company.name) for lead in strong
+    ]
 
     # One lead is worked by hand before the proposal is approved.
     await LeadService(db_session).move_stage(manager, strong[1].id, LeadStage.CONTACTED)
@@ -406,6 +410,8 @@ async def test_bulk_qualify_proposal_and_partial_skip(
     assert result["execution_result"]["skipped"] == [
         {"lead_id": str(strong[1].id), "reason": "now contacted"}
     ]
+    # Names are read live: the item lists the leads' current stages.
+    assert [r["stage"] for r in result["item_leads"]] == ["qualified", "contacted"]
 
 
 async def test_bulk_qualify_needs_eligible_leads_and_a_manager(

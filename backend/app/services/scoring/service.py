@@ -41,10 +41,68 @@ _AI_FAILURES = (LLMNotConfiguredError, LLMUnavailableError, LLMRequestRejectedEr
 
 
 @dataclass(frozen=True)
-class _Evaluation:
+class Evaluation:
     result: ScoreResult
     usage: LLMUsage | None = None
     model: str | None = None
+
+
+async def evaluate_facts(
+    llm: StructuredLLM,
+    facts: LeadFacts,
+    product_description: str,
+    config: ScoringConfig,
+    method: ScoringMethod,
+    *,
+    user_id: uuid.UUID | None,
+) -> Evaluation:
+    """Score one lead's facts with any method. No database access, so the evaluation
+    suite runs exactly the production scorer on its dataset."""
+    fields = untrusted_fields(facts)
+    # The injection scan is deterministic, so records are flagged even when no AI runs.
+    flagged = scan_fields(fields).suspicious
+
+    if method == ScoringMethod.RULES:
+        ai = AIOutcome(status=AIStatus.NOT_USED, guard_flagged=flagged)
+        return Evaluation(score_lead(facts, config, method=method, ai=ai))
+
+    if method == ScoringMethod.AI:
+        holistic = await llm.generate(
+            task="lead_scoring.holistic",
+            instructions=holistic_instructions(product_description, config),
+            schema=HolisticScore,
+            untrusted=fields,
+            user_id=user_id,
+        )
+        return Evaluation(
+            score_holistic(holistic.value, config, guard_flagged=flagged),
+            usage=holistic.usage,
+            model=holistic.model,
+        )
+
+    try:
+        assessment = await llm.generate(
+            task="lead_scoring.assessment",
+            instructions=assessment_instructions(product_description, config),
+            schema=LeadAssessment,
+            untrusted=fields,
+            user_id=user_id,
+        )
+    except _AI_FAILURES as exc:
+        logger.warning("scoring_ai_fallback", error=exc.code)
+        ai = AIOutcome(status=AIStatus.UNAVAILABLE, error=exc.code, guard_flagged=flagged)
+        return Evaluation(score_lead(facts, config, method=method, ai=ai))
+
+    ai = AIOutcome(
+        status=AIStatus.OK,
+        assessment=assessment.value,
+        guard_flagged=flagged or assessment.guard.suspicious,
+    )
+    return Evaluation(
+        score_lead(facts, config, method=method, ai=ai),
+        usage=assessment.usage,
+        model=assessment.model,
+    )
 
 
 class ScoringService:
@@ -85,52 +143,10 @@ class ScoringService:
         method: ScoringMethod,
         *,
         user_id: uuid.UUID | None,
-    ) -> _Evaluation:
-        """Score facts without persisting anything (also used by the evaluation suite)."""
-        fields = untrusted_fields(facts)
-        # The injection scan is deterministic, so records are flagged even when no AI runs.
-        flagged = scan_fields(fields).suspicious
-
-        if method == ScoringMethod.RULES:
-            ai = AIOutcome(status=AIStatus.NOT_USED, guard_flagged=flagged)
-            return _Evaluation(score_lead(facts, config, method=method, ai=ai))
-
-        if method == ScoringMethod.AI:
-            holistic = await self._llm.generate(
-                task="lead_scoring.holistic",
-                instructions=holistic_instructions(profile.product_description, config),
-                schema=HolisticScore,
-                untrusted=fields,
-                user_id=user_id,
-            )
-            return _Evaluation(
-                score_holistic(holistic.value, config, guard_flagged=flagged),
-                usage=holistic.usage,
-                model=holistic.model,
-            )
-
-        try:
-            assessment = await self._llm.generate(
-                task="lead_scoring.assessment",
-                instructions=assessment_instructions(profile.product_description, config),
-                schema=LeadAssessment,
-                untrusted=fields,
-                user_id=user_id,
-            )
-        except _AI_FAILURES as exc:
-            logger.warning("scoring_ai_fallback", error=exc.code)
-            ai = AIOutcome(status=AIStatus.UNAVAILABLE, error=exc.code, guard_flagged=flagged)
-            return _Evaluation(score_lead(facts, config, method=method, ai=ai))
-
-        ai = AIOutcome(
-            status=AIStatus.OK,
-            assessment=assessment.value,
-            guard_flagged=flagged or assessment.guard.suspicious,
-        )
-        return _Evaluation(
-            score_lead(facts, config, method=method, ai=ai),
-            usage=assessment.usage,
-            model=assessment.model,
+    ) -> Evaluation:
+        """Score facts without persisting anything."""
+        return await evaluate_facts(
+            self._llm, facts, profile.product_description, config, method, user_id=user_id
         )
 
     async def bulk_score(self, actor: User, request: BulkScoreRequest) -> BulkScoreResult:
@@ -169,7 +185,7 @@ class ScoringService:
         lead: Lead,
         profile: ScoringProfile,
         config: ScoringConfig,
-        evaluation: _Evaluation,
+        evaluation: Evaluation,
         *,
         actor_id: uuid.UUID | None,
     ) -> LeadScore:

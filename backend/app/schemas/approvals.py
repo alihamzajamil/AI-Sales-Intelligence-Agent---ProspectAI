@@ -139,6 +139,9 @@ class ApprovalRead(BaseModel):
 
 class ApprovalDetail(ApprovalRead):
     history: list[AuditEntry]
+    # For bulk qualification, the leads named in the payload (looked up when read, so
+    # names stay current). Leads deleted since the proposal are simply absent.
+    item_leads: list[ApprovalLeadRef] = []
 
 
 class DecisionRequest(BaseModel):

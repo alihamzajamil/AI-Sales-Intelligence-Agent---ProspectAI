@@ -18,8 +18,13 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+# Generated per E2E run; holds throwaway secrets for the test stack.
+frontend/e2e/.stack/
 
 # OS / editors
 .DS_Store
 .idea/
 .vscode/
+
+# Evaluation history: only results/latest.* is committed
+backend/evaluation/results/runs/

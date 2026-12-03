@@ -30,6 +30,9 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app app ./app
+# The evaluation CLI and its dataset ship with the image: python -m evaluation.run
+COPY --chown=app:app evaluation ./evaluation
+COPY --chown=app:app datasets ./datasets
 
 USER app
 EXPOSE 8000

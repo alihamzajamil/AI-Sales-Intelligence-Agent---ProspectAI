@@ -16,6 +16,10 @@ x-backend-env: &backend-env
   # Compose refuses to start if the secret is missing instead of running without auth.
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
   REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
+  # Same defaults as the app. The E2E stack raises them because the suite signs in dozens
+  # of times from one address.
+  LOGIN_ATTEMPTS_PER_EMAIL: ${LOGIN_ATTEMPTS_PER_EMAIL:-10}
+  LOGIN_ATTEMPTS_PER_IP: ${LOGIN_ATTEMPTS_PER_IP:-30}
   # Only read by `python -m app.db.seed`; empty means the seed command refuses to run.
   SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
   # AI provider. An empty key runs the app without AI features ("not configured").
@@ -67,6 +71,8 @@ services:
   # One-shot job: the API only starts after migrations have been applied successfully.
   migrate:
     build: ./backend
+    # One image shared by migrate, api and worker, so a rebuild happens once, not three times.
+    image: prospectai-backend:latest
     command: ["alembic", "upgrade", "head"]
     environment: *backend-env
     depends_on:
@@ -76,18 +82,41 @@ services:
 
   api:
     build: ./backend
-    environment: *backend-env
+    image: prospectai-backend:latest
+    environment:
+      <<: *backend-env
+      # Only the web proxy's fixed address may set X-Forwarded-For; anyone else connecting
+      # directly is seen as themselves, so rate limits can't be dodged with a forged header.
+      FORWARDED_ALLOW_IPS: ${WEB_PROXY_IP:-172.30.250.10}
     ports:
       - "${API_HOST_PORT:-8000}:8000"
+    networks:
+      - default
+      - edge
     depends_on:
       migrate:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
 
+  # The built SPA behind nginx, proxying /api to the api service on the same origin.
+  web:
+    build: ./frontend
+    image: prospectai-web:latest
+    ports:
+      - "${WEB_HOST_PORT:-8080}:8080"
+    # Only on the edge network, so its traffic to the API always comes from WEB_PROXY_IP.
+    networks:
+      edge:
+        ipv4_address: ${WEB_PROXY_IP:-172.30.250.10}
+    depends_on:
+      api:
+        condition: service_healthy
+
   # Runs agent jobs. Scale with `docker compose up --scale worker=3`.
   worker:
     build: ./backend
+    image: prospectai-backend:latest
     command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
     environment: *backend-env
     depends_on:
@@ -101,6 +130,14 @@ services:
       timeout: 10s
       retries: 5
       start_period: 20s
+
+networks:
+  # Just web and api. A second stack on the same machine needs its own EDGE_SUBNET and
+  # WEB_PROXY_IP, since Docker won't create two networks with overlapping subnets.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.30.250.0/24}
 
 volumes:
   pgdata:
